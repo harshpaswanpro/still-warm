@@ -1,0 +1,18 @@
+# Everything here is made up. I had no company data.
+modules: 6
+mass: 12000          # kg of ceramic pebbles in one module
+heat: 900            # J per kg per degree
+cells: 30            # slices of one module, from bottom to top
+ntu: 14              # heat transfer units of one module when all the charging air goes through it
+gas: 450             # degrees C, hot gas from the kiln
+back: 120            # degrees C, air coming back from the steam generator
+need: 250            # degrees C, coolest air that can still make the steam
+charge_mw: 0.8       # heat in the kiln gas above the return temperature
+kiln: [8, 18]        # hours when the kiln runs
+kiln_spread: 0.12    # day to day change in kiln heat
+batches: [[19, 2.0, 0.75], [22.5, 2.0, 0.75], [2, 2.0, 0.75], [5, 1.5, 0.6]]   # start hour, hours long, MW of steam heat
+batch_spread: 0.12
+stop: 250            # stop charging a module when the gas leaves this hot
+leak: 0.004          # share of the stored heat lost each hour
+fan_kw: 3.0          # fan power to push the full charging air through one module
+days: 30
