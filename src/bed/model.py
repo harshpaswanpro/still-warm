@@ -30,16 +30,6 @@ def full(c):
     return c["charge_mw"] * 1e6 / (c["gas"] - c["back"])
 
 
-def fan_kw(c):
-    """Fan power to push the full charging air through one module, from the Ergun equation for pressure drop."""
-    t = (c["gas"] + c["back"]) / 2 + 273
-    rho, mu, cp = 101325 / (287 * t), 2.9e-5, 1040
-    flow = full(c) / cp / rho
-    v, e, d = flow / (math.pi / 4 * c["wide"] ** 2), c["empty"], c["pebble"]
-    drop = (150 * mu * (1 - e) ** 2 * v / (e ** 3 * d ** 2) + 1.75 * rho * v ** 2 * (1 - e) / (e ** 3 * d)) * c["tall"]
-    return drop * flow / c["fan_efficiency"] / 1000
-
-
 def blow(c, bed, air, w, up):
     """Push air (degrees, flow w) through one module for a minute. Returns the air temperature on leaving."""
     # contact grows with flow to the power 0.6, so slower air gives up more of its heat
@@ -69,7 +59,7 @@ def run(c, way):
     cap = n * c["mass"] * c["heat"] * (c["gas"] - c["back"])
     out = {"want": 0.0, "gave": 0.0, "took": 0.0, "fan": 0.0, "left": 0.0}
     all_ = list(range(n))
-    fill, use, push = 0, 0, fan_kw(c)
+    fill, use = 0, 0
     for d, (kiln, f) in enumerate(days(c)):
         # a day runs from 08:00 to 08:00
         for t in range(1440):
@@ -77,7 +67,7 @@ def run(c, way):
             if t == 0:
                 fill = 0
             keep = d > 1
-            fan = push * 1000 * STEP
+            fan = c["fan_kw"] * 1000 * STEP
             if c["kiln"][0] <= h < c["kiln"][1]:
                 w, use = full(c) * kiln, 0
                 if way == "together":

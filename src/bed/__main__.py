@@ -18,9 +18,7 @@ def main():
     base = {w: run(C, w) for w in WAYS}
     size = {n: {w: run({**C, "modules": n}, w)["share"] for w in WAYS} for n in range(4, 9)}
     need = {t: {w: run({**C, "need": t}, w)["share"] for w in WAYS} for t in (180, 220, 250, 280, 320)}
-    # the same pebbles in a wider, shorter bed
-    shape = {b: {w: run({**C, "wide": b, "tall": C["tall"] * (C["wide"] / b) ** 2}, w)["fan"] for w in WAYS} for b in (C["wide"], 1.5, 1.8, 2.1, 2.4)}
-    (ROOT / "reports/results.json").write_text(json.dumps({"base": base, "by_modules": size, "by_steam_air_temperature": need, "fan_kwh_by_bed_width": shape}, indent=1))
+    (ROOT / "reports/results.json").write_text(json.dumps({"base": base, "by_modules": size, "by_steam_air_temperature": need}, indent=1))
     (ROOT / "web/data.json").write_text(json.dumps(C))
     fig, ax = plt.subplots(figsize=(8, 3.8), dpi=150)
     for w, col, name in (("chain", "#b4531a", "In a chain"), ("together", "#22496b", "All together"), ("one", "#6f7a80", "One after another")):
@@ -32,7 +30,7 @@ def main():
     fig.savefig(ROOT / "assets/modules.png")
     for w in WAYS:
         print(w, {k: round(v, 1) for k, v in base[w].items()})
-    print(size, need, shape)
+    print(size, need)
 
 
 if __name__ == "__main__":

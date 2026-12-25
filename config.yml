@@ -14,9 +14,5 @@ batches: [[19, 2.0, 0.75], [22.5, 2.0, 0.75], [2, 2.0, 0.75], [5, 1.5, 0.6]]   #
 batch_spread: 0.12
 stop: 250            # stop charging a module when the gas leaves this hot
 leak: 0.004          # share of the stored heat lost each hour
-wide: 1.22           # m, inside width of one module: tall and thin
-tall: 6.1            # m, height of the pebbles
-pebble: 0.05         # m, pebble size
-empty: 0.4           # share of the bed that is empty space
-fan_efficiency: 0.7
+fan_kw: 3.0          # fan power to push the full charging air through one module
 days: 30
