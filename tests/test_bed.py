@@ -32,11 +32,14 @@ def test_pebbles_never_leave_the_possible_range():
         assert all(C["back"] - 1e-6 <= x <= C["gas"] + 1e-6 for x in bed)
 
 
-def test_chain_gives_more_steam_but_needs_more_fan_power():
+def test_chain_gives_more_steam_but_a_tall_thin_bed_wastes_it_on_fan_power():
     assert R["chain"]["share"] > R["together"]["share"] + 10 > R["one"]["share"]
-    assert R["chain"]["fan"] > R["together"]["fan"]
-    # both in MWh: the extra heat is worth several times the extra electricity
-    assert R["chain"]["gave"] - R["together"]["gave"] > 5 * (R["chain"]["fan"] - R["together"]["fan"]) / 1000
+    heat = R["chain"]["gave"] - R["together"]["gave"]
+    assert (R["chain"]["fan"] - R["together"]["fan"]) / 1000 > 2 * heat
+    # the same pebbles in a bed 2.1 m wide: now the fan needs only a small part of the heat gained
+    short = {**C, "wide": 2.1, "tall": C["tall"] * (C["wide"] / 2.1) ** 2}
+    a, b = run(short, "together"), run(short, "chain")
+    assert (b["fan"] - a["fan"]) / 1000 < 0.2 * (b["gave"] - a["gave"])
 
 
 def test_a_large_battery_hides_the_difference():

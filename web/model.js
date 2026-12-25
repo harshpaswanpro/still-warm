@@ -4,6 +4,10 @@ const STEP = 60, { exp, imul } = Math
 const rng = s => () => { s = s + 0x6D2B79F5 >>> 0; let t = imul(s ^ s >>> 15, s | 1); t = (t ^ t + imul(t ^ t >>> 7, t | 61)) >>> 0; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 const days = c => { const u = rng(4021); return Array.from({ length: c.days }, () => [1 + c.kiln_spread * (2 * u() - 1), c.batches.map(() => 1 + c.batch_spread * (2 * u() - 1))]) }
 const full = c => c.charge_mw * 1e6 / (c.gas - c.back)
+export function fanKw(c) {
+  const t = (c.gas + c.back) / 2 + 273, rho = 101325 / (287 * t), mu = 2.9e-5, flow = full(c) / 1040 / rho, v = flow / (Math.PI / 4 * c.wide ** 2), e = c.empty, d = c.pebble
+  return (150 * mu * (1 - e) ** 2 * v / (e ** 3 * d ** 2) + 1.75 * rho * v ** 2 * (1 - e) / (e ** 3 * d)) * c.tall * flow / c.fan_efficiency / 1000
+}
 function blow(c, bed, air, w, up) {
   const n = c.cells, pull = 1 - exp(-c.ntu * (w / full(c)) ** -.4 / n), k = w * STEP / (c.mass * c.heat / n)
   for (let j = 0; j < n; j++) { const i = up ? j : n - 1 - j, d = (air - bed[i]) * pull; air -= d; bed[i] += d * k }
@@ -12,7 +16,7 @@ function blow(c, bed, air, w, up) {
 const load = (c, h, f) => c.batches.reduce((a, [s, long, mw], i) => a + ((h - s + 24) % 24 < long ? 1e6 * mw * f[i] : 0), 0)
 // show: a day to record every ten minutes for the 3D view
 export function run(c, way, show = -1) {
-  const n = c.modules, all = Array.from({ length: n }, (_, i) => i), beds = all.map(() => new Float64Array(c.cells).fill(c.back)), cap = n * c.mass * c.heat * (c.gas - c.back), out = { want: 0, gave: 0, took: 0, fan: 0, left: 0 }, film = [], fan = c.fan_kw * 1000 * STEP, F = full(c), last = c.cells - 1, wide = way === 'chain' ? 2 : 1
+  const n = c.modules, all = Array.from({ length: n }, (_, i) => i), beds = all.map(() => new Float64Array(c.cells).fill(c.back)), cap = n * c.mass * c.heat * (c.gas - c.back), out = { want: 0, gave: 0, took: 0, fan: 0, left: 0 }, film = [], fan = fanKw(c) * 1000 * STEP, F = full(c), last = c.cells - 1, wide = way === 'chain' ? 2 : 1
   let fill = 0, use = 0
   days(c).forEach(([kiln, f], d) => {
     if (show >= 0 && d > show) return
