@@ -47,3 +47,5 @@ npm install && npm run build
 Everything is made up (`config.yml`): the kiln, the batches, the module size and the heat transfer. I had no company data, so the numbers compare ways to run a battery and do not describe any real product. The model leaves out heat spreading along the bed while the air stands still, uneven flow, dust, and the cost of valves. A chain also depends on two modules at once. A real check would start with temperature readings along one bed during a full discharge.
 
 A practice project by Harsh Paswan. Not connected to any company.
+
+**[See all my projects](https://harshpaswanpro.github.io/)** in one room.
