@@ -1,5 +1,7 @@
 # Still warm
 
+> **How do you get steam all night from hot pebbles?** Running six towers as a chain covers 92% of the night. Running them together covers 78%.
+
 A heat battery can be a tall bed of ceramic pebbles. A kiln heats it by day. At night, air blown through the bed makes steam. The bed cools from one end, so near the end of the night it still holds heat, but the air comes out too cool to make steam. This project simulates six such beds and three ways to run them.
 
 **[Open the plant](https://harshpaswanpro.github.io/still-warm/)**
